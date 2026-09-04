@@ -1,12 +1,27 @@
-# Claude Certified Architect – Foundations Study Workspace
+# Claude Certification Study Workspace
 
-This repository is a self-contained study workspace for the Claude Certified
-Architect – Foundations certification. It combines Markdown study material with
-an interactive terminal application for notes, flashcards, quizzes, and timed
-practice exams.
+This repository is a self-contained study workspace for three Claude certification
+tracks — **Architect – Foundations**, **Developer – Foundations**, and
+**Architect – Professional**. It combines Markdown study material with an
+interactive terminal application (and, optionally, a web app) for notes,
+flashcards, quizzes, and timed practice exams.
 
 The Markdown files remain the source of truth, so you can study directly from the
-repository or use the CLI for a guided experience.
+repository, use the CLI for a guided terminal experience, or use the web app for a
+guided browser experience.
+
+## Certification tracks
+
+| Track | CLI command | Full exams | Questions | Study packs |
+|---|---|---:|---:|---|
+| Architect – Foundations (CCAFC) | `ccafc` | 12 | 720 | 8 packs, incl. the recommended Exam Guide Gap Pack |
+| Developer – Foundations (CCDVF) | `ccdvf` | 12 | 720 | Exam Guide Gap Pack |
+| Architect – Professional (CCARP) | `ccarp` | 12 | 720 | Exam Guide Gap Pack |
+
+Each track has its own generated data, study progress, and terminal command, so
+you can work through more than one certification without either one clobbering
+the other's saved state. The commands below all apply equally to `ccafc`,
+`ccdvf`, and `ccarp` — swap in whichever track you're studying.
 
 ## Quick start
 
@@ -15,17 +30,33 @@ Run commands from the repository root.
 ### Docker
 
 Docker is the lowest-friction option because it provides the required Python
-environment. With Docker and Docker Compose installed, launch the interactive
-menu with:
+environment. Python and every dependency are installed into the image at build
+time, so after a one-time `build` each run starts immediately and needs no
+network. Podman works identically — substitute `podman` for `docker` below.
+
+With Docker (or Podman) installed, launch the interactive menu for a track with:
 
 ```bash
-docker compose run --rm ccafc
+docker compose run --rm ccafc   # Architect – Foundations
+docker compose run --rm ccdvf   # Developer – Foundations
+docker compose run --rm ccarp   # Architect – Professional
+```
+
+There is also a launcher that builds the image on first use and picks
+docker or podman automatically — `./study` on macOS and Linux, `.\study.ps1` on
+Windows:
+
+```bash
+./study                 # Architect – Foundations, interactive menu
+./study ccdvf           # Developer – Foundations
+./study ccafc exam short start short-practice-exam-3 --feedback immediate
 ```
 
 You can also append any CLI command directly:
 
 ```bash
 docker compose run --rm ccafc exam short start
+docker compose run --rm ccdvf exam list
 ```
 
 The repository is mounted into the container, so generated data and study
@@ -38,17 +69,46 @@ Local use requires [uv](https://docs.astral.sh/uv/) and Python 3.14 or newer.
 command runs:
 
 ```bash
-uv run --project cli ccafc
+uv run --project cli ccafc   # Architect – Foundations
+uv run --project cli ccdvf   # Developer – Foundations
+uv run --project cli ccarp   # Architect – Professional
 ```
 
-Run `uv run --project cli ccafc --help` to see the available commands.
+Run `uv run --project cli ccafc --help` to see the available commands (the same
+options apply to `ccdvf` and `ccarp`).
+
+### Web app
+
+Prefer a browser? `web/` has a static React/TypeScript/Tailwind app covering the
+same practice exams, notes, and flashcards for all three tracks — no backend, no
+account, progress kept in your browser's local storage. See
+[`web/README.md`](web/README.md) for setup; the short version:
+
+```bash
+cd web
+npm install
+npm run dev
+```
+
+To run it without installing Node, build the bundled image instead — it generates
+all three tracks' data, builds the site, and serves it with nginx:
+
+```bash
+docker compose up web       # then open http://localhost:8080
+```
+
+The web content is baked into that image, so rebuild it (`docker compose up
+--build web`) after pulling new exams. Because the result is fully static, you can
+also extract `/usr/share/nginx/html` from the image and host it anywhere — set
+`--build-arg BASE_PATH=/subpath/` if it will not live at a domain root, and make
+sure the host falls back to `index.html` for unknown paths.
 
 ## Recommended study approach
 
 Use the **short timed practice exams for regular study**. Each short exam focuses
-on one 15-question scenario, gives you 30 minutes, and immediately explains a
-missed answer while pausing the timer. That tight feedback loop makes it easier
-to identify and correct weak areas.
+on one 15-question scenario and gives you 30 minutes. Choose feedback after each
+question for a tight study loop that explains missed answers while pausing the
+timer, or keep feedback hidden until the end to practice pacing.
 
 Use the **full-length practice exams to simulate the real exam**. Each full exam
 contains 60 questions with a 120-minute limit, and feedback stays hidden until
@@ -73,9 +133,18 @@ practice from reflecting only one model's question-writing style.
 
 ## Exam generation provenance
 
+The provenance table below covers the **Architect – Foundations** track only.
 Each short exam is derived from one of the four 15-question scenario sections in
-its associated full exam. It therefore inherits the generation and review
-provenance of that full exam.
+its associated full exam, so it inherits the generation and review provenance of
+that full exam.
+
+The **Developer – Foundations** and **Architect – Professional** tracks were
+generated in a later pass: exam 1 in each track predates this workspace's
+current tooling, and exams 2–12 were generated together, in one pass, by the
+model listed in this repository's git history for that change — without the
+multi-model cross-audit the Architect – Foundations exams below went through.
+Treat them accordingly, and, as with any practice material, don't take a single
+missed or oddly-worded question as authoritative on its own.
 
 ### Claude Fable xhigh, audited and edited by GPT-5.6-Sol max
 
@@ -106,17 +175,27 @@ provenance of that full exam.
 | Questions | 15 from one scenario | 60 across four scenarios |
 | Time limit | 30 minutes | 120 minutes |
 | Passing proxy | 12/15 | 45/60 |
-| Feedback | Immediate after a missed answer; timer pauses during review | After submission |
-| Best use | Focused study and fast feedback | Full exam simulation |
+| Feedback | Choose after each question or after submission | After submission |
+| Best use | Focused study or a quick exam simulation | Full exam simulation |
 
-All questions in the current full exams, derived short exams, and study-pack
-quizzes are single-select multiple-choice items: exactly one answer can be chosen.
-There are no select-multiple or multiple-response items. This matches the real
-certification exam: according to the
-[exam guide](exam_guide_pdf_v0.2.txt), every question has one correct response and
-three incorrect options. On short exams, correct answers receive a brief
-confirmation without revealing the explanation; missed answers receive the full
-feedback described above.
+All questions in the **Architect – Foundations** full exams, derived short exams,
+and study-pack quizzes are single-select multiple-choice items: exactly one
+answer can be chosen, with no select-multiple or multiple-response items. This
+matches that certification's real exam format: according to its
+[exam guide](exam_guide_pdf_v0.2.txt), every question has one correct response
+and three incorrect options.
+
+The **Developer – Foundations** and **Architect – Professional** exams are
+almost entirely single-select as well, but their official exam guides
+([developer](exam_guide_developer_foundations.txt),
+[architect professional](exam_guide_architect_professional.txt)) allow
+multiple-response items that state how many answers to select, and a small
+number of practice questions in those tracks use that format — read each
+question's instructions before answering. In a short exam's immediate mode,
+answers lock when checked, correct answers receive a brief confirmation without
+revealing the explanation, and missed answers reveal the correct choices and
+explanation. The timer pauses for either response until you continue. Deferred
+mode reveals no correctness or explanations until submission.
 
 Answers are saved after every question. Press `Ctrl+C` to leave an attempt and use
 the corresponding `resume` command later. Full and short exams keep independent
@@ -130,8 +209,9 @@ explanation. Review answers are not scored or saved.
 ## CLI command reference
 
 The table below shows the portion of each command that follows `ccafc`. Prefix it
-with either `uv run --project cli ccafc` for local use or
-`docker compose run --rm ccafc` for Docker.
+with `uv run --project cli ccafc` (or `ccdvf`/`ccarp`) for local use, or
+`docker compose run --rm ccafc` (or `ccdvf`/`ccarp`) for Docker — the commands
+are identical across tracks, only the data they operate on differs.
 
 | Command | Purpose |
 |---|---|
@@ -141,7 +221,7 @@ with either `uv run --project cli ccafc` for local use or
 | `exam results` | Show completed full-exam attempts. |
 | `exam review [ATTEMPT_NUMBER]` | Retry missed questions from a completed full exam. |
 | `exam short list` | List the generated 15-question exams. |
-| `exam short start [EXAM_ID] [--force]` | Start a short timed exam. |
+| `exam short start [EXAM_ID] [--force] [--feedback immediate\|deferred]` | Start a short timed exam and choose when feedback appears. |
 | `exam short resume` | Resume the active short exam. |
 | `exam short results` | Show completed short-exam attempts. |
 | `exam short review [ATTEMPT_NUMBER]` | Retry missed questions from a completed short exam. |
@@ -160,8 +240,10 @@ the same type instead of offering to resume it.
 
 ## Study materials
 
-The workspace currently includes eight study packs. Each pack contains detailed
-notes, flashcards, and untimed practice questions. Of these, only the
+### Architect – Foundations
+
+This track has the workspace's original eight study packs. Each pack contains
+detailed notes, flashcards, and untimed practice questions. Of these, only the
 **Exam Guide Gap Pack is recommended for exam preparation**; the other packs are
 included as supplemental references.
 
@@ -176,32 +258,53 @@ included as supplemental references.
 | Exam Guide Gap Pack | [Open notes](study_packs/exam-guide-gap-pack/notes.md) |
 | Introduction to Model Context Protocol | [Open notes](study_packs/introduction-to-model-context-protocol/notes.md) |
 
-Additional material includes:
-
 - [12 full-length practice exams](practice_exams/) with 720 questions in total.
   The CLI derives 48 short exams from their scenario sections.
 - [Extracted certification exam guide](exam_guide_pdf_v0.2.txt).
 - [Study-pack template](study_packs/_template/) for adding future material.
 
+### Developer – Foundations and Architect – Professional
+
+Each of these tracks currently ships one study pack — an Exam Guide Gap Pack
+built from that certification's own [exam
+guide](exam_guide_developer_foundations.txt) — plus its own
+[12 full-length practice exams](practice_exams_developer_foundations/) (720
+questions, 48 derived short exams), matching the Architect – Foundations
+track's scale. See
+[`practice_exams_architect_professional/`](practice_exams_architect_professional/)
+and
+[`study_packs_architect_professional/`](study_packs_architect_professional/) for
+the Architect – Professional equivalents.
+
 ## Repository layout
 
 ```text
 .
-├── cli/                    # Python terminal app, tests, and generated data
-├── practice_exams/         # Full-length Markdown practice exams
-├── study_packs/            # Notes, flashcards, and practice questions
-├── compose.yaml            # Docker Compose entry point
-└── exam_guide_pdf_v0.2.txt # Extracted certification exam guide
+├── cli/                                    # Python terminal app, tests, and generated data
+├── web/                                    # Static React/TS/Tailwind web app (all tracks)
+├── practice_exams/                         # Architect – Foundations: full-length exams
+├── study_packs/                            # Architect – Foundations: notes, flashcards, quizzes
+├── practice_exams_developer_foundations/   # Developer – Foundations: full-length exams
+├── study_packs_developer_foundations/      # Developer – Foundations: study pack
+├── practice_exams_architect_professional/  # Architect – Professional: full-length exams
+├── study_packs_architect_professional/     # Architect – Professional: study pack
+├── compose.yaml                            # Docker Compose entry point (ccafc/ccdvf/ccarp)
+├── exam_guide_pdf_v0.2.txt                 # Architect – Foundations exam guide
+├── exam_guide_developer_foundations.txt    # Developer – Foundations exam guide
+└── exam_guide_architect_professional.txt   # Architect – Professional exam guide
 ```
 
 ## Data and progress
 
-The CLI reads generated JSON from `cli/data/generated/`. It creates that data when
-it is missing or uses an updated schema, but after editing the Markdown source you
-should regenerate it explicitly:
+The CLI reads generated JSON from `cli/data/generated/` (each of `ccdvf`/`ccarp`
+uses its own subfolder there, e.g. `cli/data/generated/developer-foundations/`).
+It creates that data when it is missing or uses an updated schema, but after
+editing the Markdown source you should regenerate it explicitly:
 
 ```bash
 uv run --project cli ccafc import
+uv run --project cli ccdvf import
+uv run --project cli ccarp import
 ```
 
 With Docker, use:
@@ -210,8 +313,11 @@ With Docker, use:
 docker compose run --rm ccafc import
 ```
 
-Local study progress is saved to `cli/.state/progress.json`. The `.state`
-directory is ignored by Git.
+Local study progress is saved to `cli/.state/progress.json` for Architect –
+Foundations, and to a per-track subfolder of `cli/.state/` for the other two
+tracks. The `.state` directory is ignored by Git. The web app doesn't read any
+of this — it keeps its own progress in browser local storage (see
+[`web/README.md`](web/README.md)).
 
 ## Development
 

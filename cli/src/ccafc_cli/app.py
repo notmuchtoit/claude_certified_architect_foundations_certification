@@ -6,6 +6,7 @@ import typer
 
 from ccafc_cli import __version__
 from ccafc_cli.flows import (
+    ShortExamFeedbackMode,
     open_notes,
     resume_exam,
     resume_short_exam,
@@ -23,12 +24,13 @@ from ccafc_cli.flows import (
     start_quiz,
     start_short_exam,
 )
+from ccafc_cli.paths import TRACK_NAME
 from ccafc_cli.storage import generate_data
 from ccafc_cli.ui import console, select_one
 
 
 app = typer.Typer(
-    help="Study tools for the Claude Certified Architect Foundations certification.",
+    help=f"Study tools for the {TRACK_NAME} certification.",
     invoke_without_command=True,
 )
 exam_app = typer.Typer(help="Timed practice exam workflows.")
@@ -172,9 +174,14 @@ def short_exam_start(
         help="Short practice exam ID, e.g. short-practice-exam-1.",
     ),
     force: bool = typer.Option(False, "--force", help="Discard any active short attempt."),
+    feedback: Optional[ShortExamFeedbackMode] = typer.Option(
+        None,
+        "--feedback",
+        help="Show feedback after each question (immediate) or only at the end (deferred).",
+    ),
 ) -> None:
-    """Start a timed short practice exam with immediate missed-answer feedback."""
-    start_short_exam(exam_id=exam_id, force=force)
+    """Start a timed short practice exam and choose when feedback appears."""
+    start_short_exam(exam_id=exam_id, force=force, feedback_mode=feedback)
 
 
 @short_exam_app.command("resume")
@@ -227,9 +234,10 @@ def cards_review(
     pack_id: Optional[str] = typer.Option(None, "--pack", "-p", help="Study pack ID."),
     topic: Optional[str] = typer.Option(None, "--topic", "-t", help="Exact flashcard topic."),
     limit: Optional[int] = typer.Option(None, "--limit", "-n", min=1, help="Maximum cards to review."),
+    domain: Optional[str] = typer.Option(None, "--domain", "-d", help="Exam domain code, e.g. D1."),
 ) -> None:
     """Review flashcards interactively."""
-    review_cards(pack_id=pack_id, topic=topic, limit=limit)
+    review_cards(pack_id=pack_id, topic=topic, limit=limit, domain=domain)
 
 
 @quiz_app.command("start")
